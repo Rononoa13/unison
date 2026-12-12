@@ -1,9 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import {  Pressable, StyleSheet, Text, View } from 'react-native';
+import {  Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MetronomeEngine } from './src/audio/MetronomeEngine';
+
 
 export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
+  const engineRef = useRef<MetronomeEngine | null>(null);
+  if (engineRef.current === null) {
+    engineRef.current = new MetronomeEngine();
+  }
+
+  useEffect(() => {
+    return () => {
+      engineRef.current?.dispose();
+    };
+  }, []);
+
+  const handlePress = async () => {
+    const engine = engineRef.current;
+    if (engine === null) return;
+
+    if (isPlaying) {
+      engine.stop();
+      setIsPlaying(false);
+      return;
+    }
+
+    setIsPlaying(true);
+
+    try {
+      await engine.start();
+    } catch (error) {
+      engine.stop();
+      setIsPlaying(false);
+      console.error('Error starting metronome:', error);
+      Alert.alert('Error', 'Failed to start the metronome. Please try again.');
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -15,7 +49,7 @@ export default function App() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={isPlaying ? 'Stop metronome' : 'Start metronome'}
-        onPress={() => setIsPlaying((playing) => !playing)}
+        onPress={handlePress}
         style={styles.button}
       >
         <Text style={styles.buttonText}>
