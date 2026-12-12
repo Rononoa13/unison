@@ -1,0 +1,1 @@
+export const DEFAULT_TEMPO_BPM = 120;

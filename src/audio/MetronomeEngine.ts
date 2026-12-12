@@ -2,9 +2,10 @@ import {
     AudioContext,
     type OscillatorNode,
 } from 'react-native-audio-api';
+import { DEFAULT_TEMPO_BPM } from '../constants/metronome';
 
 // Define timing settings
-const TEMPO_BPM = 120;
+const TEMPO_BPM = DEFAULT_TEMPO_BPM;
 const SECONDS_PER_BEAT = 60 / TEMPO_BPM;
 const SCHEDULER_INTERVAL_MS = 25;
 const SCHEDULE_AHEAD_SECONDS = 0.1;
